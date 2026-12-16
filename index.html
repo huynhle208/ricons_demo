@@ -3,66 +3,442 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BOQ – Demo nhập liệu Spreadsheet</title>
+<title>Vendorlink – Quản lý gói thầu (demo)</title>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0B2A4A;--blue:#1E4FA3;--line:#E2E8F0;--muted:#64748B;--txt:#1E293B}
+:root{--navy:#0B2A4A;--blue:#1E4FA3;--line:#E2E8F0;--muted:#64748B;--txt:#1E293B;--bg:#F3F5F9;--brand:#0B3B78}
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;display:flex;flex-direction:column;font:13px/1.4 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--txt);background:#fff;overflow:hidden}
-header{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line);flex:none}
-.crumb{color:var(--muted);font-size:12px}
-h1{margin:2px 0 0;font-size:22px;color:var(--navy)}
-.sum{text-align:right}
-.lbl{font-size:11.5px;color:var(--muted)}
-.big{font-size:20px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
-.sub{font-size:12px;color:var(--muted)}
-.grow{flex:1}
-.toolbar{display:flex;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
-.btn{height:32px;padding:0 12px;border:1px solid #CBD5E1;border-radius:6px;background:#fff;color:var(--navy);font:inherit;font-weight:500;cursor:pointer;white-space:nowrap}
-.btn:hover{background:#F1F5F9}
-.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
-.btn.pri:hover{background:#173F86}
-.btn.danger{color:#DC2626}
-.hint{font-size:12px;color:var(--muted)}
-.grid{flex:1;min-height:0;overflow:auto}
-table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:1212px}
-th{position:sticky;top:0;z-index:3;background:#F3F6FA;padding:6px 8px;font-size:12px;font-weight:600;color:var(--navy);text-align:left;border-bottom:1px solid #CBD5E1;border-right:1px solid var(--line);white-space:nowrap}
-th.l{height:22px;padding:0;background:#F8FAFC;font-size:11px;font-weight:500;color:var(--muted);text-align:center;border-bottom:1px solid var(--line)}
-th.h2{top:22px;height:40px}
-th.r{text-align:right}
-th.c{text-align:center}
-th.rnh{left:0;z-index:5}
-th.sA{left:50px;z-index:4}
-th.sB{left:122px;z-index:4}
-td{height:34px;padding:0 8px;background:#fff;border-bottom:1px solid #EEF2F7;border-right:1px solid #EEF2F7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:cell}
-td.rn{position:sticky;left:0;z-index:2;background:#F8FAFC;text-align:center;font-size:11px;color:#94A3B8;cursor:grab;border-right:1px solid var(--line);user-select:none}
-td.stt{position:sticky;left:50px;z-index:2;color:#334155}
-td.code{position:sticky;left:122px;z-index:2;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#334155}
-td.num{text-align:right;font-variant-numeric:tabular-nums}
-td.tot{font-weight:600}
-tr.grp td{background:#EAF1FB;font-weight:700;color:var(--navy)}
-tr.sel td{background:#DCE8F8}
-tr.sel td.rn{background:#C7DAF5}
-td.act{box-shadow:inset 0 0 0 2px var(--blue)}
-.caret{display:inline-block;width:16px;color:var(--navy);cursor:pointer;user-select:none}
-input.ed{width:100%;height:26px;border:0;outline:2px solid var(--blue);padding:0 6px;font:inherit;text-align:inherit;background:#fff;color:inherit}
-tr.dropT td{box-shadow:inset 0 2px 0 var(--blue)}
-tr.dragging{opacity:.45}
-tr.end td{background:#fff;height:30px;cursor:pointer}
-tr.end td.addrow{color:var(--blue);font-weight:500}
-.ctx{position:fixed;z-index:50;min-width:230px;background:#fff;border:1px solid #CBD5E1;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.18);padding:6px}
-.ctx[hidden]{display:none}
-.ctx-item{display:flex;justify-content:space-between;align-items:center;gap:24px;width:100%;padding:7px 10px;border:0;border-radius:5px;background:none;font:inherit;color:var(--txt);cursor:pointer;text-align:left}
-.ctx-item:hover{background:#EEF4FC;color:var(--navy)}
-.ctx-item.danger{color:#DC2626}
-.ctx-key{font-size:11.5px;color:var(--muted)}
-.ctx-sep{height:1px;background:var(--line);margin:4px 2px}
-.status{flex:none;display:flex;gap:16px;align-items:center;padding:6px 16px;border-top:1px solid var(--line);background:#F8FAFC;color:var(--muted);font-size:12px}
+body{margin:0;font:13px/1.45 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--txt);background:var(--bg);overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:flex;height:100vh}
+
+/* ---------- Sidebar ---------- */
+.side{width:220px;flex:none;background:#fff;border-right:1px solid var(--line);overflow:auto;padding:16px 12px 24px}
+.logo{font-size:22px;font-weight:800;color:var(--brand);padding:4px 10px 16px;letter-spacing:-.2px}
+.grp{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.3px;padding:14px 10px 6px}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:#334155;cursor:pointer;line-height:1.3;user-select:none}
+.nav:hover{background:#F1F5F9}
+.nav.on{background:#EEF3FA;color:var(--navy);font-weight:600}
+.nav i{display:inline-block;width:14px;height:14px;flex:none;border-radius:4px;background:#CBD5E1}
+.nav .nchev{margin-left:auto;font-size:11px;color:var(--muted)}
+
+/* ---------- Khung chính ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{height:60px;flex:none;display:flex;align-items:center;gap:12px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line)}
+.top h2{margin:0;font-size:19px;color:var(--navy);font-weight:700;white-space:nowrap}
+.top .grow{flex:1}
+.ibtns{display:flex;gap:8px;align-items:center}
+.burger,.circ{width:34px;height:34px;border:0;background:none;border-radius:50%;cursor:pointer;color:var(--navy);display:grid;place-items:center;padding:0}
+.burger:hover,.circ:hover{background:#F1F5F9}
+.circ svg,.fbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fbtn svg{width:16px;height:16px}
+.avatar{width:36px;height:36px;border-radius:50%;background:#E2E8F0;color:var(--navy);display:grid;place-items:center;font-weight:600;font-size:12px}
+.vbtn{height:34px;padding:0 14px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;color:var(--navy);font-weight:500;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.vbtn:hover{background:#F1F5F9}
+.vbtn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.vbtn.pri:hover{background:#0A3166}
+.vbtn.soft{background:#EEF2F7;border-color:transparent}
+.content{flex:1;min-height:0;overflow:auto;padding:20px 24px 28px}
+.screen{display:none}
+.screen.on{display:block}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#0F172A;color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:100}
+.toast.show{opacity:1}
+.seg{display:inline-flex;background:#F1F5F9;border-radius:8px;padding:3px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:6px;cursor:pointer;color:#475569;font-weight:500}
+.seg button.on{background:#fff;color:var(--brand);font-weight:600;box-shadow:0 1px 2px rgba(15,23,42,.12)}
+.hlp{font-size:12px;color:var(--muted);margin-top:6px}
+.m{color:var(--muted);font-size:12px}
+.badge{display:inline-block;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-blue{background:#DBEAFE;color:#1E40AF}
+.b-orange{background:#FFEDD5;color:#C2410C}
+.b-gray{background:#64748B;color:#fff}
+.b-purple{background:#EDE9FE;color:#6D28D9}
+.b-teal{background:#CCFBF1;color:#0F766E}
+.b-green{background:#DCFCE7;color:#15803D}
+.b-light{background:#F1F5F9;color:#475569}
+
+/* ---------- Màn hình danh sách gói thầu ---------- */
+#list .card{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#list .tools{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#list .tools .grow{flex:1}
+#list .lbl{color:#475569;font-weight:500}
+#list .search{position:relative;width:380px}
+#list .search input{width:100%;height:34px;border:1px solid #CBD5E1;border-radius:6px;padding:0 12px 0 34px;outline:none;background:#fff}
+#list .search input:focus{border-color:var(--brand);box-shadow:0 0 0 3px #DBEAFE}
+#list .search .ic{position:absolute;left:11px;top:8px;color:#64748B;display:block;width:18px;height:18px}
+.ic svg,.iconbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.iconbtn{width:34px;height:34px;border:1px solid #CBD5E1;border-radius:6px;background:#fff;cursor:pointer;color:var(--brand);display:grid;place-items:center;font-size:15px;padding:0}
+.iconbtn:hover{background:#F1F5F9}
+#list .tblwrap{overflow:auto}
+#list table{width:100%;min-width:1150px;border-collapse:separate;border-spacing:0;table-layout:fixed}
+#list th{text-align:left;font-size:13px;font-weight:600;color:#334155;padding:12px 10px;border-bottom:1px solid #CBD5E1;white-space:nowrap;background:#fff}
+#list td{padding:0 10px;border-bottom:1px solid #EEF2F7;vertical-align:middle;height:56px;overflow:hidden}
+#list tr.proj td{cursor:pointer}
+#list tr.proj:hover td{background:#FAFCFF}
+#list tr.pkg td{height:72px;background:#FDFEFF}
+#list .chev{width:24px;height:28px;border:0;background:none;cursor:pointer;color:#334155;font-size:20px;line-height:1;transition:transform .15s;padding:0;display:inline-grid;place-items:center;vertical-align:middle}
+#list .chev.open{transform:rotate(90deg)}
+#list .code{display:inline-block;background:#F1F5F9;border-radius:6px;padding:4px 8px;font-size:12px;color:#334155;margin-left:2px;white-space:nowrap;vertical-align:middle}
+#list .cnt{display:inline-block;background:#EAF2FF;color:#1E4FA3;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:500;margin-left:10px;white-space:nowrap;vertical-align:middle}
+#list .pname{font-weight:600;color:#0F172A;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list .two div{line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list .acts{display:flex;gap:8px;padding-left:14px}
+#list .ab{width:32px;height:32px;border:1px solid #CBD5E1;border-radius:6px;background:#fff;cursor:pointer;display:grid;place-items:center;color:var(--brand);font-size:14px;padding:0}
+#list .ab:hover{background:#F1F5F9}
+#list .pager{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted)}
+#list .pinfo{font-size:13px}
+#list .pg{display:flex;gap:4px;align-items:center}
+#list .pg button{min-width:32px;height:32px;border:0;background:none;border-radius:50%;cursor:pointer;color:#334155;padding:0 6px}
+#list .pg button:hover:not(:disabled){background:#F1F5F9}
+#list .pg button.on{background:#E2E8F0;font-weight:600;color:var(--navy)}
+#list .pg button:disabled{opacity:.35;cursor:default}
+#list .psz{justify-self:end;height:34px;border:1px solid #CBD5E1;border-radius:6px;padding:0 8px;background:#fff}
+
+/* ---------- Màn hình chi tiết gói thầu (4 bước) ---------- */
+#detail .steps{display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 22px;margin-bottom:16px}
+#detail .st{display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--muted);font-weight:500;white-space:nowrap;user-select:none}
+#detail .st .n{width:30px;height:30px;border-radius:50%;border:2px solid #CBD5E1;display:grid;place-items:center;font-weight:600;font-size:12px;background:#fff;flex:none}
+#detail .st.on{color:var(--brand);font-weight:600}
+#detail .st.on .n,#detail .st.done .n{border-color:var(--brand);color:var(--brand)}
+#detail .ln{flex:1;height:2px;background:#E2E8F0;margin:0 14px;min-width:20px}
+#detail .ln.done{background:var(--brand)}
+#detail .panel{display:none}
+#detail .panel.on{display:block}
+#detail .sec{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:16px}
+#detail .sec h3{margin:0 0 18px;font-size:13px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.3px;padding-bottom:10px;border-bottom:2px solid var(--brand);display:flex;justify-content:space-between;align-items:center;gap:10px}
+#detail .req{font-size:10.5px;font-weight:700;color:var(--brand);background:#EAF1FB;padding:3px 8px;border-radius:5px;text-transform:uppercase;letter-spacing:.2px}
+#detail .fld{margin-bottom:16px}
+#detail .fld>label,#detail .ftitle{display:block;font-size:13px;color:#334155;margin-bottom:6px;font-weight:500}
+#detail .fld>label b,#detail .ftitle b{color:#DC2626;font-weight:700}
+#detail .ftitle{font-weight:600;color:#0F172A}
+#detail .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#detail .tf{display:block;width:100%;height:38px;border:1px solid #CBD5E1;border-radius:6px;padding:0 12px;color:var(--txt);background:#fff;outline:none}
+#detail textarea.tf{height:66px;padding:8px 12px;resize:vertical;line-height:1.5}
+#detail .tf:focus{border-color:var(--brand);box-shadow:0 0 0 3px #DBEAFE}
+#detail .tf:disabled{background:#E9EEF5;color:#64748B}
+#detail .fitem .tf{margin-bottom:10px}
+#detail .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card-pick{position:relative;border:1.5px solid #CBD5E1;border-radius:8px;padding:14px 16px;cursor:pointer;background:#fff;user-select:none}
+.card-pick .t{font-weight:600;color:#0F172A;padding-right:28px}
+.card-pick .d{font-size:12.5px;color:var(--muted);margin-top:4px}
+.card-pick .rd{position:absolute;right:14px;top:15px;width:16px;height:16px;border-radius:50%;border:2px solid #94A3B8}
+.card-pick.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.card-pick.on .t{color:var(--brand)}
+.card-pick.on .rd{border-color:var(--brand);background:radial-gradient(var(--brand) 45%,#fff 50%)}
+#pays .card-pick{margin-bottom:12px}
+.tg{width:42px;height:24px;border-radius:999px;background:#CBD5E1;position:relative;cursor:pointer;flex:none;border:0;padding:0}
+.tg::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}
+.tg.on{background:var(--brand)}
+.tg.on::after{left:21px}
+.tgcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-bottom:16px}
+.tgcard.inner{margin-bottom:16px;padding:14px 16px}
+.tgrow{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.ttl{font-weight:600;color:#0F172A}
+.toggle-line{display:flex;align-items:center;gap:12px;margin:4px 0 18px;color:#334155}
+#detail .chips{display:flex;flex-wrap:wrap;gap:6px;min-height:38px;align-items:center;border:1px solid #CBD5E1;border-radius:6px;padding:6px 10px;background:#fff}
+.chip{background:#EEF2F7;border-radius:6px;padding:5px 8px;font-size:12.5px;display:inline-flex;align-items:center;gap:6px}
+.chip button{border:0;background:none;cursor:pointer;color:#64748B;font-size:15px;line-height:1;padding:0}
+.rowhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:12px}
+.fitem{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;background:#fff}
+.fitem .r1{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:12.5px;color:#334155;font-weight:500}
+.fitem .acts2{display:flex;gap:8px;align-items:center}
+.fcard{display:flex;align-items:center;gap:10px;background:#F8FAFC;border:1px solid #EEF2F7;border-radius:8px;padding:10px 12px;margin-top:2px}
+.ext{font-size:10.5px;font-weight:700;color:#1D4ED8;background:#DBEAFE;border-radius:4px;padding:3px 5px;flex:none}
+.fcard .nm{flex:1;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcard .sz{font-size:12px;color:var(--muted);font-weight:400}
+.fbtn{width:32px;height:32px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;cursor:pointer;display:grid;place-items:center;color:var(--brand);padding:0;flex:none}
+.fbtn.del{color:#DC2626}
+.fbtn:hover{background:#F1F5F9}
+#detail .foot{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+
+/* Xem lại */
+.sumcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin-bottom:16px}
+.sumcard .k{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+.sumcard .v{font-size:22px;font-weight:700;color:var(--navy);margin-top:6px}
+.sumcard .s{font-size:12px;color:var(--muted);margin-top:4px}
+.tl{display:flex;align-items:flex-start}
+.tl .col{flex:1;text-align:center;min-width:0}
+.tl .ph{font-size:12px;font-weight:700;color:var(--brand);letter-spacing:.3px;margin-bottom:12px}
+.tl .node{display:flex;align-items:center}
+.tl .node i{flex:1;height:2px;background:var(--brand)}
+.tl .node i.x{background:transparent}
+.tl .circ2{width:38px;height:38px;border-radius:50%;border:2px solid var(--brand);color:var(--brand);display:grid;place-items:center;font-weight:600;background:#fff;flex:none;font-size:12px}
+.tl .off{color:var(--muted);font-size:12.5px;padding:8px 0;margin-top:12px}
+.rng{display:flex;gap:10px;align-items:center;justify-content:center;font-size:12.5px;margin-top:12px}
+.rng small{display:block;color:var(--muted);font-size:12px}
+.kv{display:grid;grid-template-columns:260px 1fr;gap:14px 24px;padding-top:4px}
+.kv .k{color:var(--muted);font-size:13px;line-height:1.4}
+.kv .v{color:#0F172A;font-size:13.5px;line-height:1.4}
+
+/* BOQ: khung tích hợp từ demo BOQ, CSS của BOQ được giới hạn trong #boq */
+#boq{display:flex;flex-direction:column;height:640px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative}
+#boq .bqhead{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line);flex:none}
+#boq .crumb{color:var(--muted);font-size:12px}
+#boq h1{margin:2px 0 0;font-size:22px;color:var(--navy)}
+#boq .sum{text-align:right}
+#boq .lbl{font-size:11.5px;color:var(--muted)}
+#boq .big{font-size:20px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+#boq .sub{font-size:12px;color:var(--muted)}
+#boq .grow{flex:1}
+#boq .toolbar{display:flex;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+#boq .btn{height:32px;padding:0 12px;border:1px solid #CBD5E1;border-radius:6px;background:#fff;color:var(--navy);font:inherit;font-weight:500;cursor:pointer;white-space:nowrap}
+#boq .btn:hover{background:#F1F5F9}
+#boq .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+#boq .btn.pri:hover{background:#173F86}
+#boq .btn.danger{color:#DC2626}
+#boq .hint{font-size:12px;color:var(--muted)}
+#boq .grid{flex:1;min-height:0;overflow:auto}
+#boq table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:1100px}
+#boq th{position:sticky;top:0;z-index:3;background:#F3F6FA;padding:6px 8px;font-size:12px;font-weight:600;color:var(--navy);text-align:left;border-bottom:1px solid #CBD5E1;border-right:1px solid var(--line);white-space:nowrap}
+#boq th.l{height:22px;padding:0;background:#F8FAFC;font-size:11px;font-weight:500;color:var(--muted);text-align:center;border-bottom:1px solid var(--line)}
+#boq th.h2{top:22px;height:40px}
+#boq th.r{text-align:right}
+#boq th.c{text-align:center}
+#boq th.rnh{left:0;z-index:5}
+#boq th.sA{left:50px;z-index:4}
+#boq th.sB{left:122px;z-index:4}
+#boq td{height:34px;padding:0 8px;background:#fff;border-bottom:1px solid #EEF2F7;border-right:1px solid #EEF2F7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:cell}
+#boq td.rn{position:sticky;left:0;z-index:2;background:#F8FAFC;text-align:center;font-size:11px;color:#94A3B8;cursor:grab;border-right:1px solid var(--line);user-select:none}
+#boq td.stt{position:sticky;left:50px;z-index:2;color:#334155}
+#boq td.code{position:sticky;left:122px;z-index:2;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#334155}
+#boq td.num{text-align:right;font-variant-numeric:tabular-nums}
+#boq td.tot{font-weight:600}
+#boq tr.grp td{background:#EAF1FB;font-weight:700;color:var(--navy)}
+#boq tr.sel td{background:#DCE8F8}
+#boq tr.sel td.rn{background:#C7DAF5}
+#boq td.act{box-shadow:inset 0 0 0 2px var(--blue)}
+#boq .caret{display:inline-block;width:16px;color:var(--navy);cursor:pointer;user-select:none}
+#boq input.ed{width:100%;height:26px;border:0;outline:2px solid var(--blue);padding:0 6px;font:inherit;text-align:inherit;background:#fff;color:inherit}
+#boq tr.dropT td{box-shadow:inset 0 2px 0 var(--blue)}
+#boq tr.dragging{opacity:.45}
+#boq tr.end td{background:#fff;height:30px;cursor:pointer}
+#boq tr.end td.addrow{color:var(--blue);font-weight:500}
+#boq .ctx{position:fixed;z-index:50;min-width:230px;background:#fff;border:1px solid #CBD5E1;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.18);padding:6px}
+#boq .ctx[hidden]{display:none}
+#boq .ctx-item{display:flex;justify-content:space-between;align-items:center;gap:24px;width:100%;padding:7px 10px;border:0;border-radius:5px;background:none;font:inherit;color:var(--txt);cursor:pointer;text-align:left}
+#boq .ctx-item:hover{background:#EEF4FC;color:var(--navy)}
+#boq .ctx-item.danger{color:#DC2626}
+#boq .ctx-key{font-size:11.5px;color:var(--muted)}
+#boq .ctx-sep{height:1px;background:var(--line);margin:4px 2px}
+#boq .status{flex:none;display:flex;gap:16px;align-items:center;padding:6px 16px;border-top:1px solid var(--line);background:#F8FAFC;color:var(--muted);font-size:12px}
 </style>
 </head>
 <body>
-<header>
+<div class="app">
+
+<aside class="side">
+  <div class="logo">Vendorlink</div>
+  <div class="grp">HOME</div>
+  <div class="nav"><i></i>Dashboard</div>
+  <div class="grp">ĐẤU THẦU</div>
+  <div class="nav on" data-go="list"><i></i>Quản lý gói thầu</div>
+  <div class="nav"><i></i>Đối tác</div>
+  <div class="grp">DUYỆT HỒ SƠ</div>
+  <div class="nav"><i></i>Duyệt hồ sơ đối tác đăng ký mới</div>
+  <div class="nav"><i></i>Duyệt cập nhật đối tác</div>
+  <div class="grp">BÁO CÁO</div>
+  <div class="nav"><i></i>Báo cáo thầu</div>
+  <div class="nav"><i></i>Báo cáo đối tác</div>
+  <div class="nav"><i></i>Ngân hàng giá</div>
+  <div class="nav"><i></i>Báo cáo gửi mail</div>
+  <div class="grp">QUẢN TRỊ</div>
+  <div class="nav"><i></i>Quản lý tài khoản<span class="nchev">⌄</span></div>
+  <div class="nav"><i></i>Quản lý Email</div>
+  <div class="nav"><i></i>Cài đặt trang mặc định</div>
+  <div class="nav"><i></i>Đồng bộ SOL E&amp;C (CCM)</div>
+  <div class="nav"><i></i>Cài đặt</div>
+  <div class="nav"><i></i>Audit log</div>
+  <div class="grp">AI AGENT</div>
+  <div class="nav"><i></i>Cách AI hoạt động</div>
+  <div class="nav"><i></i>Quy trình AI<span class="nchev">⌄</span></div>
+</aside>
+
+<div class="main">
+  <div class="top">
+    <button class="burger" aria-label="Menu">☰</button>
+    <h2 id="ttl">Quản lý gói thầu</h2>
+    <div class="ibtns" id="btnsList">
+      <button class="vbtn pri" id="btnNew">+ Tạo mới</button>
+      <button class="vbtn soft" id="btnExport">↓ Export Excel</button>
+    </div>
+    <div class="ibtns" id="btnsDetail" style="display:none">
+      <button class="vbtn soft" id="dBack">← Quay lại</button>
+      <button class="vbtn pri" id="dSave">✓ Lưu</button>
+    </div>
+    <div class="grow"></div>
+    <div class="ibtns">
+      <button class="circ" title="Thông báo"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20h4"/></svg></button>
+      <div class="avatar" id="avatar">AB</div>
+    </div>
+  </div>
+
+  <main class="content" id="content">
+
+    <!-- ===== MÀN HÌNH 1: DANH SÁCH GÓI THẦU ===== -->
+    <section id="list" class="screen on">
+      <div class="card">
+        <div class="tools">
+          <span class="lbl">Hiển thị:</span>
+          <div class="seg" id="seg">
+            <button data-mode="flat">Danh sách</button>
+            <button data-mode="proj" class="on">Theo dự án</button>
+          </div>
+          <div class="grow"></div>
+          <div class="search"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg></span><input id="q" type="text" placeholder="Tìm theo tên gói thầu, mã hoặc tên dự án"></div>
+          <button class="iconbtn" title="Lọc" aria-label="Lọc"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button>
+          <button class="iconbtn" title="Xóa bộ lọc" aria-label="Xóa bộ lọc"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/><path d="M15.5 14.5l5 5M20.5 14.5l-5 5"/></svg></button>
+        </div>
+        <div class="tblwrap">
+          <table>
+            <colgroup>
+              <col style="width:150px"><col style="width:210px"><col style="width:160px"><col style="width:64px"><col style="width:140px"><col style="width:150px"><col style="width:76px"><col style="width:120px"><col style="width:100px">
+            </colgroup>
+            <thead>
+              <tr><th></th><th>Gói thầu</th><th>Thông tin chung</th><th>Đối tác</th><th>Thời gian thầu</th><th>Người phụ trách</th><th>Bảo mật</th><th>Tiến độ</th><th>Trạng thái</th></tr>
+            </thead>
+            <tbody id="ltb"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span class="pinfo" id="pinfo"></span>
+          <div class="pg" id="pg"></div>
+          <div><select class="psz" id="psz"><option value="10">10</option><option value="20">20</option><option value="50">50</option></select></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== MÀN HÌNH 2: CHI TIẾT GÓI THẦU (4 BƯỚC) ===== -->
+    <section id="detail" class="screen">
+      <div class="steps" id="steps">
+        <div class="st on" data-s="1"><span class="n">1</span>Thông tin chung &amp; Tài liệu</div><span class="ln" data-l="1"></span>
+        <div class="st" data-s="2"><span class="n">2</span>Thời gian</div><span class="ln" data-l="2"></span>
+        <div class="st" data-s="3"><span class="n">3</span>BOQ</div><span class="ln" data-l="3"></span>
+        <div class="st" data-s="4"><span class="n">4</span>Xem lại</div>
+      </div>
+
+      <!-- BƯỚC 1 -->
+      <div class="panel on" id="p1">
+        <div class="tgcard">
+          <div class="tgrow">
+            <div>
+              <div class="ttl">Gói thầu bảo mật</div>
+              <div class="hlp" style="margin-top:6px">Chỉ tài khoản có quyền “Xem gói thầu bảo mật” mới thấy được gói này, báo cáo thầu và chào giá của đối tác. Người khác sẽ không thấy gói trong mọi danh sách.</div>
+            </div>
+            <button class="tg" data-tg="secret" aria-label="Gói thầu bảo mật"></button>
+          </div>
+        </div>
+
+        <div class="sec">
+          <h3>Thông tin chung</h3>
+          <div class="fld"><label>Tên gói thầu <b>*</b></label><input class="tf" type="text" data-k="name"></div>
+          <div class="fld"><label>Mô tả gói thầu</label><textarea class="tf" data-k="desc"></textarea></div>
+          <div class="fld"><label>Công trình <b>*</b></label><select class="tf" id="projSel" data-k="project"></select></div>
+          <div class="fld"><label>Địa chỉ công trình</label><input class="tf" type="text" data-k="address" disabled></div>
+          <div class="row2">
+            <div class="fld"><label>Thời gian bắt đầu hợp đồng</label><input class="tf" type="text" data-k="cStart" disabled></div>
+            <div class="fld"><label>Thời gian kết thúc hợp đồng</label><input class="tf" type="text" data-k="cEnd" disabled></div>
+          </div>
+          <div class="fld"><label>Loại thầu <b>*</b></label>
+            <div class="cards" data-pick="type">
+              <div class="card-pick" data-v="vattu"><div class="t">Vật tư</div><div class="d">Cung cấp vật tư đầu vào</div><span class="rd"></span></div>
+              <div class="card-pick" data-v="nhathau"><div class="t">Nhà thầu phụ</div><div class="d">Thi công / dịch vụ</div><span class="rd"></span></div>
+            </div>
+          </div>
+          <div class="tgcard inner">
+            <div class="tgrow">
+              <div>
+                <div class="ttl">Gói thầu thép</div>
+                <div class="hlp" style="margin-top:6px">Gói thầu thép <b>không có giá gốc vốn/đơn vị</b>: bảng BOQ để giá gốc = 0, và bảng so sánh báo giá lấy <b>giá thấp nhất của các đối tác</b> làm mốc so sánh thay cho hạn mức.</div>
+              </div>
+              <button class="tg" data-tg="steel" aria-label="Gói thầu thép"></button>
+            </div>
+          </div>
+          <div class="fld"><label>Phương thức thầu <b>*</b></label>
+            <div class="cards" data-pick="method">
+              <div class="card-pick" data-v="hanche"><div class="t">Hạn chế</div><div class="d">Chỉ đối tác được mời</div><span class="rd"></span></div>
+              <div class="card-pick" data-v="congkhai"><div class="t">Công khai</div><div class="d">Mọi đối tác được đăng ký</div><span class="rd"></span></div>
+            </div>
+          </div>
+          <div class="fld"><label>Nhóm công việc thầu <b>*</b></label><select class="tf" id="grpSel" data-k="group"></select>
+            <div class="hlp">Gói thầu hạn chế mời đối tác trực tiếp nên không lọc theo nhóm, nhưng vẫn cần chọn để phân loại và thống kê.</div></div>
+          <div class="fld"><label>Công việc thầu <b>*</b></label><select class="tf" id="workSel" data-k="work"></select>
+            <div class="hlp">Mặc định chọn tất cả hạng mục của nhóm. Gói công khai chỉ hiện ở trang Tìm thầu với đối tác có “Sản phẩm, lĩnh vực hoạt động” (chính hoặc phụ) trùng ít nhất 1 hạng mục.</div></div>
+          <div class="fld"><label>Người phụ trách gói thầu <b>*</b></label><div class="chips" id="ownersBox"></div>
+            <div class="hlp">Chọn được nhiều người. Người phụ trách + nhân sự được giao việc là những người duy nhất được sửa gói này.</div></div>
+          <div class="fld"><label>Nhân sự được giao việc</label><div class="chips" id="staffBox"></div></div>
+        </div>
+
+        <div class="sec">
+          <h3>Tiền tệ</h3>
+          <div class="fld"><label>Đơn vị tiền tệ <b>*</b></label>
+            <div class="seg" data-seg="currency"><button data-v="VND">VND</button><button data-v="USD">USD</button></div>
+          </div>
+          <div class="fld"><label>Hình thức thanh toán <b>*</b></label>
+            <div class="cards" id="pays" style="grid-template-columns:1fr"></div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <h3>Hồ sơ mời báo giá</h3>
+          <div class="rowhead">
+            <div>
+              <div class="ftitle">Hồ sơ / Tài liệu</div>
+              <div class="hlp">Đính kèm bản vẽ, phạm vi công việc, tiến độ, danh mục vật tư, tiêu chuẩn kỹ thuật, biện pháp thi công (nếu có); Yêu cầu báo giá sẽ được tự động tạo ở bước BOQ.</div>
+              <div class="hlp">PDF / Word / Excel / ZIP / RAR · tối đa 20 tệp, mỗi tệp tối đa 50MB</div>
+            </div>
+            <button class="vbtn" data-add="docs">+ Thêm tệp</button>
+          </div>
+          <div id="docsBox"></div>
+        </div>
+      </div>
+
+      <!-- BƯỚC 2 -->
+      <div class="panel" id="p2">
+        <div class="sec">
+          <h3>Mời thầu <span class="req">Bắt buộc</span></h3>
+          <div class="row2">
+            <div class="fld"><label>Thời gian bắt đầu <b>*</b></label><input class="tf" type="text" data-k="bidStart"></div>
+            <div class="fld"><label>Thời gian kết thúc <b>*</b></label><input class="tf" type="text" data-k="bidEnd"></div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <h3>Làm rõ hồ sơ thầu <button class="tg" data-tg="clarify" aria-label="Làm rõ hồ sơ thầu"></button></h3>
+          <div class="row2" id="clarBox">
+            <div class="fld"><label>Thời gian bắt đầu <b>*</b></label><input class="tf" type="text" data-k="clarStart"></div>
+            <div class="fld"><label>Thời gian kết thúc <b>*</b></label><input class="tf" type="text" data-k="clarEnd"></div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <h3>Hồ sơ chào giá <span class="req">Bắt buộc</span></h3>
+          <div class="row2">
+            <div class="fld"><label>Thời gian bắt đầu <b>*</b></label><input class="tf" type="text" data-k="quoteStart"></div>
+            <div class="fld"><label>Thời gian kết thúc <b>*</b></label><input class="tf" type="text" data-k="quoteEnd"></div>
+          </div>
+          <div class="fld"><label>Hình thức đấu thầu <b>*</b></label>
+            <div class="cards" data-pick="bidForm">
+              <div class="card-pick" data-v="Chào giá cạnh tranh"><div class="t">Chào giá cạnh tranh</div><span class="rd"></span></div>
+              <div class="card-pick" data-v="Đấu giá cạnh tranh"><div class="t">Đấu giá cạnh tranh</div><span class="rd"></span></div>
+            </div>
+          </div>
+          <div class="toggle-line"><button class="tg" data-tg="sign" aria-label="Bắt buộc chữ ký số"></button><span>Bắt buộc chữ ký số</span></div>
+          <div class="rowhead">
+            <div>
+              <div class="ftitle">Mẫu báo giá</div>
+              <div class="hlp">PDF / Word / Excel / ZIP / RAR · tối đa 20 tệp, mỗi tệp tối đa 50MB</div>
+              <div class="hlp">Trường hợp cần đối tác nhập đúng mẫu yêu cầu và không dùng RFQ tạo tự động từ hệ thống thì đính kèm mẫu</div>
+            </div>
+            <button class="vbtn" data-add="tpl">+ Thêm tệp</button>
+          </div>
+          <div id="tplBox"></div>
+        </div>
+      </div>
+
+      <!-- BƯỚC 3: BOQ (tích hợp từ demo BOQ đã dựng trước đó) -->
+      <div class="panel" id="p3">
+        <section id="boq"><div class="bqhead">
   <div>
     <div class="crumb">Gói thầu XD-2026-011 · Hệ thống chiếu sáng &amp; cảm biến – Tòa A</div>
     <h1>BOQ</h1>
@@ -73,7 +449,7 @@ tr.end td.addrow{color:var(--blue);font-weight:500}
     <div class="big" id="sum"></div>
     <div class="sub" id="sub"></div>
   </div>
-</header>
+</div>
 
 <div class="toolbar">
   <button class="btn" id="bGroup">+ Nhóm hạng mục</button>
@@ -108,9 +484,39 @@ tr.end td.addrow{color:var(--blue);font-weight:500}
   <span class="grow"></span>
   <span id="state"></span>
 </div>
-<div class="ctx" id="ctx" hidden></div>
+<div class="ctx" id="ctx" hidden></div></section>
+      </div>
+
+      <!-- BƯỚC 4: XEM LẠI -->
+      <div class="panel" id="p4">
+        <div class="sumcard"><div class="tl" id="tl"></div></div>
+        <div class="sumcard">
+          <div class="k">Tổng giá gốc vốn</div>
+          <div class="v" id="rvTotal"></div>
+          <div class="s" id="rvSub"></div>
+        </div>
+        <div class="sec">
+          <h3>Thông tin gói thầu</h3>
+          <div class="kv" id="kv"></div>
+        </div>
+      </div>
+
+      <div class="foot">
+        <button class="vbtn soft" id="dPrev">← Quay lại</button>
+        <button class="vbtn pri" id="dNext">Tiếp tục →</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
+(function(){
+let boqOn = false;
+
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => n == null ? '' : Number(n).toLocaleString('en-US');
@@ -532,6 +938,7 @@ tb.addEventListener('dragend', () => { dragId = null; clearDrop(); });
 
 // ---- Phím tắt khi không đang sửa ô ----
 document.addEventListener('keydown', e => {
+  if (!boqOn) return;
   if (editing || !rows.length) return;
   if (e.target.matches && e.target.matches('input, textarea')) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -557,6 +964,7 @@ document.addEventListener('keydown', e => {
 
 // ---- Ctrl+C / Ctrl+V (và nút tương ứng) ----
 document.addEventListener('copy', e => {
+  if (!boqOn) return;
   if (editing) return;
   const text = copySel();
   if (!text) return;
@@ -565,6 +973,7 @@ document.addEventListener('copy', e => {
   render();
 });
 document.addEventListener('paste', e => {
+  if (!boqOn) return;
   if (editing) return;
   e.preventDefault();
   pasteText(e.clipboardData.getData('text/plain'));
@@ -640,6 +1049,424 @@ $('#bDel').addEventListener('click', () => deleteSelected());
 window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
 render();
+
+window.BOQ = {
+  setActive(v){ boqOn = v; hideCtx(); if (v) render(); },
+  save(){ dirty = false; msg = 'Đã lưu dữ liệu'; render(); },
+  summary(){
+    return {
+      total: rows.reduce((s, r, i) => s + (r.level === 0 ? totalOf(i) : 0), 0),
+      groups: rows.filter(r => r.level === 0).length,
+      subs: rows.filter(r => r.level > 0).length,
+    };
+  },
+};
+
+})();
+</script>
+<script>
+// ================== DỮ LIỆU DUMMY ==================
+const PROJECTS = [
+  {code:'DA-ABC-01', name:'Khu hành chính ABC – Khối văn phòng và dịch vụ', n:12},
+  {code:'DA-ABC-02', name:'Trung tâm điều hành Sao Mai – Khối A', n:4},
+  {code:'DA-ABC-03', name:'Khu phức hợp Ánh Dương', n:3},
+  {code:'DA-ABC-04', name:'Tổ hợp văn phòng Bình Minh – Tòa B', n:16},
+  {code:'DA-ABC-05', name:'Trung tâm dịch vụ Hòa Bình – Thiết kế và thi công', n:32},
+  {code:'DA-ABC-06', name:'Khu dân cư An Phúc – Hạ tầng kỹ thuật', n:6},
+  {code:'DA-ABC-07', name:'Khu thương mại Tân Minh – Kết cấu phần thân', n:8},
+  {code:'DA-ABC-08', name:'Tòa nhà Hải Âu – Kết cấu tầng hầm', n:2},
+  {code:'DA-ABC-09', name:'Khu đô thị Mây Trắng – Phân khu A và B', n:5},
+  {code:'DA-ABC-10', name:'Khu sinh thái Hồ Xanh – Hạng mục ngầm', n:3},
+];
+const MORE_NAMES = ['Dự án Đông Hải – Giai đoạn 1','Khu nhà ở Phú Gia – Block C','Trung tâm logistics Long Thành','Bệnh viện Đa khoa Tây Nam – Khối nội trú','Nhà máy Vĩnh Thịnh – Xưởng 2','Trường học Quang Minh – Hạng mục phụ trợ','Chung cư Thái An – Tòa T3','Khu công nghiệp Tân Đô – Lô B','Showroom Phúc Lộc – Hoàn thiện nội thất','Cầu cảng Hòa Phát – Khu hậu cần','Khách sạn Biển Xanh – Phần thô','Tòa nhà Nam Sơn – Hệ thống M&E','Khu vui chơi Sun Park – Giai đoạn 2','Nhà kho Thành Đạt – Kết cấu thép'];
+MORE_NAMES.forEach((name, i) => PROJECTS.push({code:'DA-ABC-' + String(11 + i).padStart(2, '0'), name, n: 2 + ((i * 5) % 8)}));
+
+// Các gói thầu của DA-ABC-03 giữ đúng như màn hình danh sách đã gửi
+const SCREEN_PKG = {
+  'DA-ABC-03': [
+    {name:'Cung cấp thép - Toà A', info:['Công khai','Chào giá cạnh tranh'], partners:2, t1:'08:30 12-01-2027', t2:'16:30 26-01-2027', owner:'Nguyễn Văn A', more:0, secret:false, prog:'Mời thầu', status:'Đang mở'},
+    {name:'Hệ thống điện nhẹ – Toà A', info:['Hạn chế','Đấu giá cạnh tranh'], partners:3, t1:'09:00 14-01-2027', t2:'15:00 28-01-2027', owner:'Nguyễn Văn A', more:0, secret:false, prog:'Chờ trao thầu', status:'Đang mở'},
+    {name:'Hạ tầng kỹ thuật – Tòa B', info:['Công khai','Đấu giá cạnh tranh'], partners:4, t1:'10:15 18-01-2027', t2:'14:45 01-02-2027', owner:'Nguyễn Văn B', more:1, secret:false, prog:'Đã kết thúc', status:'Đang mở'},
+  ],
+};
+const PKG_NAMES = ['Cung cấp xi măng PCB40','Đèn chiếu sáng ngoài trời','Hệ thống PCCC','Thi công hệ thống điện','Cấp thoát nước','Cửa nhôm kính','Thang máy','Sơn hoàn thiện','Gạch ốp lát','Điều hòa trung tâm','Cáp và phụ kiện','Lan can inox'];
+const INFOS = [['Công khai','Chào giá cạnh tranh'],['Hạn chế','Đấu giá cạnh tranh'],['Công khai','Đấu giá cạnh tranh'],['Hạn chế','Chào giá cạnh tranh']];
+const PROGS = ['Mời thầu','Làm rõ hồ sơ','Hồ sơ chào giá','Chờ trao thầu','Đã kết thúc'];
+const OWNERS = ['Nguyễn Văn A','Trần Thị B','Lê Văn C','Phạm Thu D'];
+
+function genPkgs(p, pi){
+  const out = [];
+  for (let j = 0; j < p.n; j++){
+    const k = pi * 7 + j;
+    const d = 5 + (k % 20), mm = String(1 + (k % 3)).padStart(2, '0');
+    const dd = String(d).padStart(2, '0'), dd2 = String(Math.min(d + 10, 28)).padStart(2, '0');
+    out.push({
+      name: PKG_NAMES[k % PKG_NAMES.length] + ' – ' + ['Tòa A','Tòa B','Khối C'][k % 3],
+      info: INFOS[k % INFOS.length], partners: 1 + (k % 6),
+      t1: `${8 + (k % 4)}:${k % 2 ? '30' : '00'} ${dd}-${mm}-2027`,
+      t2: `${15 + (k % 3)}:00 ${dd2}-${mm}-2027`,
+      owner: OWNERS[k % OWNERS.length], more: k % 4 === 0 ? 1 : 0, secret: k % 9 === 0,
+      prog: PROGS[k % PROGS.length], status: k % 7 === 0 ? 'Đã đóng' : 'Đang mở'
+    });
+  }
+  return out;
+}
+PROJECTS.forEach((p, i) => {
+  p.pkgs = SCREEN_PKG[p.code] || genPkgs(p, i);
+  p.n = p.pkgs.length;
+  p.pkgs.forEach((k, j) => { k.id = p.code + '#' + j; k.proj = p; });
+});
+
+const GROUPS = ['Điện nhẹ & chiếu sáng','Kết cấu thép','Cơ điện M&E','Hoàn thiện nội thất'];
+const WORKS = ['Tất cả','Cảm biến & thiết bị điều khiển','Đèn chiếu sáng','Phụ kiện lắp đặt'];
+const PAYS = [
+  {t:'Hình thức 1', d:'Tạm ứng 10%, thời gian tạm ứng 14 ngày kể từ ngày nhận hồ sơ thanh toán; Thanh toán hàng kỳ 90% giá trị hoàn thành được BCH xác nhận, thời gian 60 ngày kể từ ngày nhận đầy đủ hồ sơ thanh toán; Quyết toán 95% giá trị quyết toán, thời gian 60 ngày kể từ ngày nhận đầy đủ hồ sơ quyết toán; Thanh toán tiền giữ lại bảo hành: 5% khi nhận được bảo lãnh bảo hành, thời gian 45 ngày.'},
+  {t:'Hình thức 2', d:'Thanh toán 100% trong vòng 60 ngày kể từ ngày nhận đầy đủ hồ sơ thanh toán'},
+  {t:'Hình thức 3', d:'Thanh toán 100% bằng L/C: 90 ngày'},
+  {t:'Hình thức 4', d:'Thanh toán 100% giá trị BCH xác nhận, Khối lượng chốt 1 tháng 1 lần, Thời gian thanh toán 45 ngày kể từ ngày nhận đủ hồ sơ thanh toán'},
+  {t:'Tuỳ chỉnh', d:''},
+];
+
+// Dữ liệu form chi tiết gói thầu (dummy). Khóa F.* khớp với data-k / data-pick / data-tg trong markup.
+const F = {
+  secret:false, steel:false, sign:false, clarify:true,
+  name:'', project:PROJECTS[2].name,
+  desc:'Gói thầu cung cấp vật tư thép cho hạng mục kết cấu phần thân, Tòa A. Hạn chế, không mời đối tác.',
+  address:'123 Nguyễn Văn Linh, P. Tân Phong, Q.7, TP. Hồ Chí Minh',
+  cStart:'01-03-2027', cEnd:'31-12-2027',
+  type:'vattu', method:'hanche', group:'Điện nhẹ & chiếu sáng', work:'Tất cả',
+  owners:['nguyen.van.a@vendorlink.vn (Trưởng phòng PD)'],
+  staff:['tran.thi.b@vendorlink.vn (Nhân viên PD)'],
+  currency:'VND', pay:'Hình thức 2',
+  bidStart:'05-01-2027 09:00', bidEnd:'10-01-2027 18:00',
+  clarStart:'11-01-2027 09:00', clarEnd:'15-01-2027 18:00',
+  quoteStart:'16-01-2027 09:00', quoteEnd:'25-01-2027 18:00',
+  bidForm:'Chào giá cạnh tranh',
+  docs:[{title:'Mô tả kỹ thuật hạng mục.docx', file:{name:'Mô tả kỹ thuật hạng mục.docx', size:'248 KB'}}],
+  tpl:[{title:'Mẫu RFQ báo giá', file:{name:'RFQ.xlsx', size:'Tài liệu mặc định (mẫu)'}, on:true}],
+};
+
+// ================== TIỆN ÍCH ==================
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtN = n => Number(n).toLocaleString('en-US');
+const ICON_TRASH = '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+const ICON_EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+let toastT;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ================== MÀN HÌNH DANH SÁCH ==================
+const S = { mode:'proj', q:'', page:1, size:10, total:0, open:new Set(['DA-ABC-03']) };
+const BADGE = {'Mời thầu':'b-blue','Làm rõ hồ sơ':'b-purple','Hồ sơ chào giá':'b-teal','Chờ trao thầu':'b-orange','Đã kết thúc':'b-gray'};
+const match = s => !S.q || s.toLowerCase().includes(S.q);
+const split2 = s => { const [a, b] = String(s).split(' '); return `${esc(a)} <span class="m">${esc(b)}</span>`; };
+
+function projRow(p, open){
+  return `<tr class="proj" data-code="${esc(p.code)}">
+    <td><button class="chev ${open ? 'open' : ''}" aria-label="Mở rộng dự án">›</button><span class="code">${esc(p.code)}</span></td>
+    <td colspan="8"><span class="pname">${esc(p.name)}</span><span class="cnt">${p.n} gói thầu</span></td>
+  </tr>`;
+}
+function pkgRow(k, p){
+  const sub = p ? `<div class="m">${esc(p.code)} · ${esc(p.name)}</div>` : '';
+  return `<tr class="pkg">
+    <td><div class="acts"><button class="ab" data-id="${k.id}" title="Chỉnh sửa">✎</button><button class="ab" data-more title="Thao tác khác">⋮</button></div></td>
+    <td><div class="pname" style="font-weight:500">${esc(k.name)}</div>${sub}</td>
+    <td class="two"><div>${esc(k.info[0])}</div><div>${esc(k.info[1])}</div></td>
+    <td>${k.partners}</td>
+    <td class="two"><div>${split2(k.t1)}</div><div>${split2(k.t2)}</div></td>
+    <td>${esc(k.owner)}${k.more ? ` <span class="m">+${k.more}</span>` : ''}</td>
+    <td>${k.secret ? '<span class="badge b-light">Bảo mật</span>' : ''}</td>
+    <td><span class="badge ${BADGE[k.prog] || 'b-light'}">${esc(k.prog)}</span></td>
+    <td><span class="badge ${k.status === 'Đang mở' ? 'b-green' : 'b-light'}">${esc(k.status)}</span></td>
+  </tr>`;
+}
+
+function renderList(){
+  let html = '', items;
+  if (S.mode === 'proj'){
+    items = PROJECTS.map(p => {
+      const pm = match(p.code + ' ' + p.name);
+      const pk = p.pkgs.filter(k => pm || match(k.name));
+      return {p, pk, show: pm || pk.length > 0};
+    }).filter(x => x.show);
+  } else {
+    items = [];
+    PROJECTS.forEach(p => p.pkgs.forEach(k => { if (match(k.name + ' ' + p.code + ' ' + p.name)) items.push({p, k}); }));
+  }
+  S.total = items.length;
+  const pages = Math.max(1, Math.ceil(S.total / S.size));
+  if (S.page > pages) S.page = pages;
+  const pageItems = items.slice((S.page - 1) * S.size, S.page * S.size);
+  if (S.mode === 'proj'){
+    pageItems.forEach(({p, pk}) => {
+      const open = S.open.has(p.code) || (!!S.q && pk.length > 0);
+      html += projRow(p, open);
+      if (open) pk.forEach(k => { html += pkgRow(k); });
+    });
+  } else {
+    pageItems.forEach(({p, k}) => { html += pkgRow(k, p); });
+  }
+  $('#ltb').innerHTML = html;
+  renderPager(pages);
+}
+
+function renderPager(pages){
+  const from = S.total ? (S.page - 1) * S.size + 1 : 0;
+  const to = Math.min(S.total, S.page * S.size);
+  $('#pinfo').textContent = `Hiển thị ${from} đến ${to} trên ${S.total} ${S.mode === 'proj' ? 'dự án' : 'gói thầu'}`;
+  let b = `<button data-pg="first" ${S.page === 1 ? 'disabled' : ''}>«</button><button data-pg="prev" ${S.page === 1 ? 'disabled' : ''}>‹</button>`;
+  for (let i = 1; i <= pages; i++) b += `<button data-pg="${i}" class="${i === S.page ? 'on' : ''}">${i}</button>`;
+  b += `<button data-pg="next" ${S.page === pages ? 'disabled' : ''}>›</button><button data-pg="last" ${S.page === pages ? 'disabled' : ''}>»</button>`;
+  $('#pg').innerHTML = b;
+}
+
+// ================== MÀN HÌNH CHI TIẾT (4 BƯỚC) ==================
+function chip(key, x, i){
+  return `<span class="chip">${esc(x)}<button data-rm="${key}" data-i="${i}" aria-label="Xóa">×</button></span>`;
+}
+function entry(key, d, i){
+  const ext = (d.file.name.split('.').pop() || '').toUpperCase();
+  const head = key === 'tpl'
+    ? `<div class="r1"><span>Tên tệp</span><button class="tg ${d.on ? 'on' : ''}" data-ftg="${i}" aria-label="Bật/tắt mẫu"></button></div>`
+    : `<div class="r1"><span>Tên tệp</span><div class="acts2"><button class="vbtn" data-pickf>Chọn file</button><button class="fbtn del" data-rmf="${i}" aria-label="Xóa tệp">${ICON_TRASH}</button></div></div>`;
+  const tail = key === 'docs'
+    ? `<button class="fbtn" data-view aria-label="Xem tệp">${ICON_EYE}</button><button class="fbtn del" data-rmf="${i}" aria-label="Xóa tệp">${ICON_TRASH}</button>`
+    : '';
+  return `<div class="fitem">${head}
+    <input class="tf" type="text" value="${esc(d.title)}" data-ft="${key}" data-i="${i}">
+    <div class="fcard"><span class="ext">${esc(ext)}</span><div class="nm">${esc(d.file.name)}<div class="sz">${esc(d.file.size)}</div></div>${tail}</div>
+  </div>`;
+}
+function renderChips(){
+  $('#ownersBox').innerHTML = F.owners.map((x, i) => chip('owners', x, i)).join('');
+  $('#staffBox').innerHTML = F.staff.map((x, i) => chip('staff', x, i)).join('');
+}
+function renderFiles(){
+  $('#docsBox').innerHTML = F.docs.map((d, i) => entry('docs', d, i)).join('');
+  $('#tplBox').innerHTML = F.tpl.map((d, i) => entry('tpl', d, i)).join('');
+}
+function renderPays(){
+  $('#pays').innerHTML = PAYS.map(p => `<div class="card-pick ${F.pay === p.t ? 'on' : ''}" data-v="${esc(p.t)}"><div class="t">${esc(p.t)}</div>${p.d ? `<div class="d">${esc(p.d)}</div>` : ''}<span class="rd"></span></div>`).join('');
+}
+function paintPicks(){
+  document.querySelectorAll('#detail [data-pick]').forEach(box => {
+    const k = box.dataset.pick;
+    box.querySelectorAll('.card-pick').forEach(c => c.classList.toggle('on', c.dataset.v === F[k]));
+  });
+}
+function paintToggles(){
+  document.querySelectorAll('#detail .panel [data-tg]').forEach(b => b.classList.toggle('on', !!F[b.dataset.tg]));
+  $('#clarBox').style.display = F.clarify ? '' : 'none';
+}
+function paintSeg(){
+  document.querySelectorAll('#detail [data-seg]').forEach(s => {
+    const k = s.dataset.seg;
+    s.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === F[k]));
+  });
+}
+function syncForm(){
+  document.querySelectorAll('#detail [data-k]').forEach(el => { el.value = F[el.dataset.k]; });
+  paintPicks(); paintToggles(); paintSeg(); renderChips(); renderFiles(); renderPays();
+}
+
+const rngPart = s => { const [d, t] = String(s).split(' '); return `<div><b>${esc(t || '')}</b><small>${esc(d || '')}</small></div>`; };
+function renderReview(){
+  const B = window.BOQ ? BOQ.summary() : {total:0, groups:0, subs:0};
+  const phases = [
+    ['MỜI THẦU', F.bidStart, F.bidEnd, true],
+    ['LÀM RÕ HỒ SƠ THẦU', F.clarStart, F.clarEnd, F.clarify],
+    ['HỒ SƠ CHÀO GIÁ', F.quoteStart, F.quoteEnd, true],
+  ];
+  $('#tl').innerHTML = phases.map(([title, s, e, on], i) => {
+    const body = on
+      ? `<div class="rng">${rngPart(s)}<span>→</span>${rngPart(e)}</div>`
+      : `<div class="off">Không áp dụng</div>`;
+    return `<div class="col"><div class="ph">${title}</div>
+      <div class="node"><i class="${i === 0 ? 'x' : ''}"></i><span class="circ2">0${i + 1}</span><i class="${i === 2 ? 'x' : ''}"></i></div>${body}</div>`;
+  }).join('');
+  $('#rvTotal').textContent = `Tổng ${fmtN(B.total)} VND`;
+  $('#rvSub').textContent = `${B.groups} nhóm hạng mục, ${B.subs} hạng mục con`;
+  const kv = [
+    ['Công trình', F.project],
+    ['Tên gói thầu', F.name],
+    ['Mô tả', F.desc],
+    ['Địa chỉ công trình', F.address],
+    ['Thời gian hợp đồng (bắt đầu - kết thúc)', `${F.cStart} → ${F.cEnd}`],
+    ['Loại thầu', F.type === 'vattu' ? 'Vật tư' : 'Nhà thầu phụ'],
+    ['Phương thức thầu', F.method === 'hanche' ? 'Hạn chế' : 'Công khai'],
+    ['Nhóm công việc thầu', F.group],
+    ['Công việc thầu', `${F.work} (448 hạng mục)`],
+    ['Hình thức thanh toán', F.pay],
+    ['Hình thức đấu thầu', F.bidForm],
+    ['Tiền tệ', F.currency],
+    ['Hồ sơ mời thầu', `${F.docs.length} file`],
+    ['Hồ sơ thầu', '2 file(s)'],
+  ];
+  $('#kv').innerHTML = kv.map(([k, v]) => `<div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>`).join('');
+}
+
+let cur = 1;
+function goStep(n){
+  cur = n;
+  document.querySelectorAll('#detail .panel').forEach(p => p.classList.toggle('on', p.id === 'p' + n));
+  document.querySelectorAll('#steps .st').forEach(s => { const i = +s.dataset.s; s.classList.toggle('on', i === n); s.classList.toggle('done', i < n); });
+  document.querySelectorAll('#steps .ln').forEach(l => l.classList.toggle('done', +l.dataset.l < n));
+  $('#dPrev').style.visibility = n === 1 ? 'hidden' : 'visible';
+  $('#dNext').style.display = n === 4 ? 'none' : '';
+  if (n === 4) renderReview();
+  if (window.BOQ) BOQ.setActive(n === 3);
+  $('#content').scrollTop = 0;
+}
+
+function showScreen(n){
+  $('#list').classList.toggle('on', n === 'list');
+  $('#detail').classList.toggle('on', n === 'detail');
+  $('#btnsList').style.display = n === 'list' ? 'flex' : 'none';
+  $('#btnsDetail').style.display = n === 'detail' ? 'flex' : 'none';
+  $('#avatar').textContent = n === 'detail' ? 'CB' : 'AB';
+  if (n === 'list'){
+    $('#ttl').textContent = 'Quản lý gói thầu';
+    if (window.BOQ) BOQ.setActive(false);
+  }
+  $('#content').scrollTop = 0;
+}
+
+function openDetail(id){
+  const k = id ? PROJECTS.flatMap(p => p.pkgs).find(x => x.id === id) : null;
+  if (k){ F.name = k.name; F.project = k.proj.name; }
+  $('#ttl').textContent = k ? 'Chỉnh sửa gói thầu' : 'Tạo gói thầu';
+  showScreen('detail');
+  syncForm();
+  goStep(1);
+}
+
+// ================== GẮN SỰ KIỆN ==================
+// Sidebar
+document.querySelectorAll('.nav').forEach(n => n.addEventListener('click', () => {
+  if (n.dataset.go === 'list') { showScreen('list'); return; }
+  toast('Demo: màn hình này chưa có trong bản demo');
+}));
+
+// Danh sách: nút, chế độ hiển thị, tìm kiếm, phân trang
+$('#btnNew').addEventListener('click', () => openDetail(null));
+$('#btnExport').addEventListener('click', () => toast('Demo: đã xuất file Excel danh sách gói thầu'));
+document.querySelectorAll('#seg button').forEach(b => b.addEventListener('click', () => {
+  S.mode = b.dataset.mode; S.page = 1;
+  document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b));
+  renderList();
+}));
+$('#q').addEventListener('input', e => { S.q = e.target.value.trim().toLowerCase(); S.page = 1; renderList(); });
+$('#psz').addEventListener('change', e => { S.size = +e.target.value; S.page = 1; renderList(); });
+$('#pg').addEventListener('click', e => {
+  const b = e.target.closest('[data-pg]');
+  if (!b || b.disabled) return;
+  const pages = Math.max(1, Math.ceil(S.total / S.size)), v = b.dataset.pg;
+  S.page = v === 'first' ? 1 : v === 'last' ? pages : v === 'prev' ? S.page - 1 : v === 'next' ? S.page + 1 : +v;
+  renderList();
+});
+$('#ltb').addEventListener('click', e => {
+  const edit = e.target.closest('[data-id]');
+  if (edit) { openDetail(edit.dataset.id); return; }
+  if (e.target.closest('[data-more]')) { toast('Thao tác khác: chưa có trong bản demo'); return; }
+  const row = e.target.closest('tr.proj');
+  if (row){
+    const code = row.dataset.code;
+    S.open.has(code) ? S.open.delete(code) : S.open.add(code);
+    renderList();
+  }
+});
+
+// Chi tiết: thanh bước, nút điều hướng
+document.querySelectorAll('#steps .st').forEach(s => s.addEventListener('click', () => goStep(+s.dataset.s)));
+$('#dPrev').addEventListener('click', () => goStep(cur - 1));
+$('#dNext').addEventListener('click', () => goStep(cur + 1));
+$('#dBack').addEventListener('click', () => showScreen('list'));
+$('#dSave').addEventListener('click', () => {
+  toast('Đã lưu gói thầu (demo)');
+  if (window.BOQ) BOQ.save();
+});
+
+// Ô nhập liệu: gán F[k] khi người dùng gõ
+document.querySelectorAll('#detail [data-k]').forEach(el => {
+  const k = el.dataset.k;
+  const set = () => { F[k] = el.value; };
+  el.addEventListener('input', set);
+  el.addEventListener('change', set);
+});
+
+// Chọn thẻ (loại thầu, phương thức, hình thức đấu thầu)
+document.querySelectorAll('#detail [data-pick]').forEach(box => {
+  const k = box.dataset.pick;
+  box.addEventListener('click', e => {
+    const c = e.target.closest('.card-pick');
+    if (!c) return;
+    F[k] = c.dataset.v; paintPicks();
+  });
+});
+// Công tắc bật/tắt
+document.querySelectorAll('#detail .panel [data-tg]').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.tg;
+  F[k] = !F[k];
+  paintToggles();
+}));
+// Đơn vị tiền tệ
+document.querySelectorAll('#detail [data-seg]').forEach(seg => seg.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  F[seg.dataset.seg] = b.dataset.v; paintSeg();
+}));
+// Hình thức thanh toán
+$('#pays').addEventListener('click', e => {
+  const c = e.target.closest('.card-pick');
+  if (!c) return;
+  F.pay = c.dataset.v; renderPays();
+});
+// Người phụ trách / nhân sự: xóa chip
+document.querySelectorAll('#detail .chips').forEach(box => box.addEventListener('click', e => {
+  const b = e.target.closest('[data-rm]');
+  if (!b) return;
+  F[b.dataset.rm].splice(+b.dataset.i, 1);
+  renderChips();
+}));
+// Hồ sơ / tài liệu: thêm, xóa, bật/tắt mẫu, đổi tên tệp
+document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.add === 'docs') F.docs.push({title:'Tệp mới.pdf', file:{name:'Tệp mới.pdf', size:'1.2 MB'}});
+  else F.tpl.push({title:'Mẫu mới', file:{name:'Mau-moi.xlsx', size:'86 KB'}, on:true});
+  renderFiles();
+}));
+['docsBox', 'tplBox'].forEach(id => {
+  const key = id === 'docsBox' ? 'docs' : 'tpl';
+  const box = document.getElementById(id);
+  box.addEventListener('click', e => {
+    const rm = e.target.closest('[data-rmf]');
+    if (rm){ F[key].splice(+rm.dataset.rmf, 1); renderFiles(); return; }
+    const tg = e.target.closest('[data-ftg]');
+    if (tg){ const d = F[key][+tg.dataset.ftg]; d.on = !d.on; tg.classList.toggle('on', d.on); return; }
+    if (e.target.closest('[data-pickf]')) toast('Demo: chọn file từ máy');
+    if (e.target.closest('[data-view]')) toast('Demo: xem tệp');
+  });
+  box.addEventListener('input', e => {
+    if (!e.target.dataset.ft) return;
+    F[key][+e.target.dataset.i].title = e.target.value;
+  });
+});
+
+// ================== KHỞI TẠO ==================
+(function init(){
+  $('#projSel').innerHTML = PROJECTS.map(p => `<option>${esc(p.name)}</option>`).join('');
+  $('#grpSel').innerHTML = GROUPS.map(g => `<option>${esc(g)}</option>`).join('');
+  $('#workSel').innerHTML = WORKS.map(w => `<option>${esc(w)}</option>`).join('');
+  syncForm();
+  renderList();
+  showScreen('list');
+  goStep(1);
+})();
+
 </script>
 </body>
 </html>
