@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BOQ – Demo nhập liệu Spreadsheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B2A4A;--blue:#1E4FA3;--line:#E2E8F0;--muted:#64748B;--txt:#1E293B}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;font:13px/1.4 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--txt);background:#fff;overflow:hidden}
+header{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line);flex:none}
+.crumb{color:var(--muted);font-size:12px}
+h1{margin:2px 0 0;font-size:22px;color:var(--navy)}
+.sum{text-align:right}
+.lbl{font-size:11.5px;color:var(--muted)}
+.big{font-size:20px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.sub{font-size:12px;color:var(--muted)}
+.grow{flex:1}
+.toolbar{display:flex;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.btn{height:32px;padding:0 12px;border:1px solid #CBD5E1;border-radius:6px;background:#fff;color:var(--navy);font:inherit;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#F1F5F9}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover{background:#173F86}
+.btn.danger{color:#DC2626}
+.hint{font-size:12px;color:var(--muted)}
+.grid{flex:1;min-height:0;overflow:auto}
+table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:1212px}
+th{position:sticky;top:0;z-index:3;background:#F3F6FA;padding:6px 8px;font-size:12px;font-weight:600;color:var(--navy);text-align:left;border-bottom:1px solid #CBD5E1;border-right:1px solid var(--line);white-space:nowrap}
+th.l{height:22px;padding:0;background:#F8FAFC;font-size:11px;font-weight:500;color:var(--muted);text-align:center;border-bottom:1px solid var(--line)}
+th.h2{top:22px;height:40px}
+th.r{text-align:right}
+th.c{text-align:center}
+th.rnh{left:0;z-index:5}
+th.sA{left:50px;z-index:4}
+th.sB{left:122px;z-index:4}
+td{height:34px;padding:0 8px;background:#fff;border-bottom:1px solid #EEF2F7;border-right:1px solid #EEF2F7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:cell}
+td.rn{position:sticky;left:0;z-index:2;background:#F8FAFC;text-align:center;font-size:11px;color:#94A3B8;cursor:grab;border-right:1px solid var(--line);user-select:none}
+td.stt{position:sticky;left:50px;z-index:2;color:#334155}
+td.code{position:sticky;left:122px;z-index:2;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#334155}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+td.tot{font-weight:600}
+tr.grp td{background:#EAF1FB;font-weight:700;color:var(--navy)}
+tr.sel td{background:#DCE8F8}
+tr.sel td.rn{background:#C7DAF5}
+td.act{box-shadow:inset 0 0 0 2px var(--blue)}
+.caret{display:inline-block;width:16px;color:var(--navy);cursor:pointer;user-select:none}
+input.ed{width:100%;height:26px;border:0;outline:2px solid var(--blue);padding:0 6px;font:inherit;text-align:inherit;background:#fff;color:inherit}
+tr.dropT td{box-shadow:inset 0 2px 0 var(--blue)}
+tr.dragging{opacity:.45}
+tr.end td{background:#fff;height:30px;cursor:pointer}
+tr.end td.addrow{color:var(--blue);font-weight:500}
+.ctx{position:fixed;z-index:50;min-width:230px;background:#fff;border:1px solid #CBD5E1;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.18);padding:6px}
+.ctx[hidden]{display:none}
+.ctx-item{display:flex;justify-content:space-between;align-items:center;gap:24px;width:100%;padding:7px 10px;border:0;border-radius:5px;background:none;font:inherit;color:var(--txt);cursor:pointer;text-align:left}
+.ctx-item:hover{background:#EEF4FC;color:var(--navy)}
+.ctx-item.danger{color:#DC2626}
+.ctx-key{font-size:11.5px;color:var(--muted)}
+.ctx-sep{height:1px;background:var(--line);margin:4px 2px}
+.status{flex:none;display:flex;gap:16px;align-items:center;padding:6px 16px;border-top:1px solid var(--line);background:#F8FAFC;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="crumb">Gói thầu XD-2026-011 · Hệ thống chiếu sáng &amp; cảm biến – Tòa A</div>
+    <h1>BOQ</h1>
+  </div>
+  <div class="grow"></div>
+  <div class="sum">
+    <div class="lbl">Tổng giá vốn gói thầu</div>
+    <div class="big" id="sum"></div>
+    <div class="sub" id="sub"></div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <button class="btn" id="bGroup">+ Nhóm hạng mục</button>
+  <button class="btn" id="bRow">+ Hạng mục</button>
+  <button class="btn" id="bChild">+ Hạng mục con</button>
+  <button class="btn danger" id="bDel">Xóa dòng</button>  <span class="grow"></span>
+  <span class="hint">Kéo ⋮ để sắp xếp · Enter / F2 sửa ô · Tab và mũi tên di chuyển · Chuột phải trên dòng để thêm, xóa, sao chép, dán · Ctrl+C / Ctrl+V · Delete xóa dòng đã chọn</span>
+</div>
+
+<div class="grid">
+<table>
+  <colgroup>
+    <col style="width:50px"><col style="width:72px"><col style="width:130px"><col>
+    <col style="width:100px"><col style="width:120px"><col style="width:150px"><col style="width:170px">
+  </colgroup>
+  <thead>
+    <tr>
+      <th class="l rnh"></th><th class="l sA">A</th><th class="l sB">B</th><th class="l">C</th>
+      <th class="l">D</th><th class="l">E</th><th class="l">F</th><th class="l">G</th>
+    </tr>
+    <tr>
+      <th class="rnh h2"></th><th class="sA h2 c">STT</th><th class="sB h2">Mã hạng mục</th><th class="h2">Tên hạng mục</th>
+      <th class="h2 c">Đơn vị</th><th class="h2 r">Khối lượng</th><th class="h2 r">Giá gốc vốn/đơn vị</th><th class="h2 r">Thành tiền (VND)</th>
+    </tr>
+  </thead>
+  <tbody id="tb"></tbody>
+</table>
+</div>
+
+<div class="status">
+  <span id="msg"></span>
+  <span class="grow"></span>
+  <span id="state"></span>
+</div>
+<div class="ctx" id="ctx" hidden></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n == null ? '' : Number(n).toLocaleString('en-US');
+// '' -> null (trống), số >= 0 -> number, còn lại -> NaN (không hợp lệ)
+const parseNum = s => { const t = String(s).replace(/[,\s]/g, ''); if (t === '') return null; const n = Number(t); return Number.isFinite(n) && n >= 0 ? n : NaN; };
+const FIELD = {1:'code', 2:'name', 3:'unit', 4:'qty', 5:'price'};
+let seq = 1000;
+const mk = (level, kind, code, name, unit, qty, price) => ({id: ++seq, level, kind, code, name, unit, qty, price});
+
+let rows = [
+  mk(0,'group','NH-01','Cảm biến','',null,null),
+  mk(1,'item','CB.001','Cung cấp lắp đặt cảm biến chuyển động 360 độ','cái',1,497000),
+  mk(1,'item','CB.002','Cảm biến chuyển động PIR, bán kính phát hiện 7 mét','cái',20,497000),
+  mk(1,'item','CB.003','Cảm biến chuyển động PIR, bán kính phát hiện 7 mét (lắp trần)','cái',126,497000),
+  mk(0,'group','NH-02','Đèn chiếu sáng','',null,null),
+  mk(1,'item','DL.001','Cung cấp lắp đặt đèn downlight âm trần LED 1x12W','cái',228,139650),
+  mk(1,'item','TB.001','Cung cấp lắp đặt đèn tube đơn 1.2m LED 1x18W lắp nổi','cái',807,210400),
+  mk(1,'item','EX-GRP','Đèn chỉ dẫn thoát hiểm','',null,null),
+  mk(2,'item','EX-1M','Đèn exit LED 1 mặt','',null,null),
+  mk(3,'item','EX-1M-3H','Đèn exit LED 1 mặt, pin dự phòng 3 giờ','cái',10,285000),
+  mk(3,'item','EX-1M-1H','Đèn exit LED 1 mặt, pin dự phòng 1 giờ','cái',4,240000),
+  mk(2,'item','EX-2M','Đèn exit LED 2 mặt','cái',9,395000),
+  mk(0,'group','NH-03','Phụ kiện','',null,null),
+  mk(1,'item','PK.001','Nguồn cấp LED 24V – 150W','cái',10,800000),
+  mk(1,'item','PK.002','Dây nguồn, phụ kiện lắp đặt hoàn thiện','bộ',1,3000000),
+];
+
+let sel = new Set(), anchor = null, active = {id: rows[0].id, c: 1};
+let editing = null, collapsed = new Set(), dirty = false, dragId = null, msg = 'Sẵn sàng';
+const tb = $('#tb');
+
+const idxOf = id => rows.findIndex(r => r.id === id);
+const hasKids = i => i >= 0 && i + 1 < rows.length && rows[i+1].level > rows[i].level;
+const endOf = i => { let j = i + 1; while (j < rows.length && rows[j].level > rows[i].level) j++; return j; };
+// Thành tiền: hạng mục lá = KL × giá; hạng mục cha / nhóm = tổng các hạng mục con trực tiếp
+const totalOf = i => {
+  if (!hasKids(i)) return (rows[i].qty || 0) * (rows[i].price || 0);
+  let s = 0; const e = endOf(i);
+  for (let j = i + 1; j < e; j++) if (rows[j].level === rows[i].level + 1) s += totalOf(j);
+  return s;
+};
+// STT phân cấp: 1, 1.1, 1.1.1 ...
+const sttList = () => {
+  const out = [], cnt = [];
+  for (const r of rows) {
+    const L = r.level;
+    cnt.length = Math.min(cnt.length, L + 1);
+    for (let k = 0; k < L; k++) cnt[k] = cnt[k] || 0;
+    cnt[L] = (cnt[L] || 0) + 1;
+    out.push(cnt.join('.'));
+  }
+  return out;
+};
+// Danh sách chỉ số dòng đang hiển thị (bỏ các dòng nằm dưới nhánh đang thu gọn)
+const visible = () => {
+  const v = []; let hide = null;
+  rows.forEach((r, i) => {
+    if (hide !== null && r.level > hide) return;
+    hide = null; v.push(i);
+    if (collapsed.has(r.id)) hide = r.level;
+  });
+  return v;
+};
+const editable = (r, c) => {
+  if (!r || c < 1 || c > 5) return false;
+  if (c >= 4 && (r.kind === 'group' || hasKids(idxOf(r.id)))) return false;
+  return true;
+};
+const rawText = (r, c) => c === 1 ? r.code : c === 2 ? r.name : c === 3 ? r.unit : c === 4 ? (r.qty ?? '') : (r.price ?? '');
+
+function rowHtml(i, vn, stt) {
+  const r = rows[i], g = r.kind === 'group', p = hasKids(i);
+  const cls = (g ? 'grp ' : '') + (sel.has(r.id) ? 'sel' : '');
+  const cell = (c, cs, inner, style = '') => {
+    const isEd = editing && editing.id === r.id && editing.c === c;
+    const act = active.id === r.id && active.c === c ? ' act' : '';
+    const body = isEd ? `<input class="ed" value="${esc(editing.val)}">` : inner;
+    return `<td data-c="${c}" class="${cs}${act}"${style ? ` style="${style}"` : ''}>${body}</td>`;
+  };
+  const caret = `<span class="caret" data-caret="${r.id}">${p ? (collapsed.has(r.id) ? '▸' : '▾') : ''}</span>`;
+  const showT = g || p || (r.qty != null && r.price != null);
+  return `<tr data-id="${r.id}" class="${cls}">`
+    + `<td class="rn" draggable="true" data-rn="${r.id}" title="Kéo để di chuyển">${vn}</td>`
+    + cell(0, 'stt', esc(stt))
+    + cell(1, 'code', esc(r.code))
+    + cell(2, '', caret + esc(r.name), `padding-left:${8 + r.level * 18}px`)
+    + cell(3, '', esc(r.unit))
+    + cell(4, 'num', fmt(r.qty))
+    + cell(5, 'num', fmt(r.price))
+    + cell(6, 'num tot', showT ? fmt(totalOf(i)) : '')
+    + `</tr>`;
+}
+
+function render() {
+  // Giữ lại chữ đang gõ trước khi dựng lại bảng
+  const cur = tb.querySelector('input.ed');
+  if (cur && editing) editing.val = cur.value;
+  const st = sttList(), vis = visible();
+  let h = '';
+  vis.forEach((i, k) => { h += rowHtml(i, k + 1, st[i]); });
+  h += `<tr class="end" data-end="1"><td class="rn"></td><td colspan="7" class="addrow">+ Thêm hạng mục ở cuối · Kéo ⋮ để sắp xếp lại</td></tr>`;
+  tb.innerHTML = h;
+  const groups = rows.filter(r => r.level === 0).length;
+  const grand = rows.reduce((s, r, i) => s + (r.level === 0 ? totalOf(i) : 0), 0);
+  $('#sum').textContent = `Tổng ${fmt(grand)} VND`;
+  $('#sub').textContent = `${groups} nhóm hạng mục, ${rows.length - groups} hạng mục con`;
+  $('#msg').textContent = msg;
+  $('#state').textContent = dirty ? 'Chưa lưu' : 'Đã lưu';
+  $('#state').style.color = dirty ? '#B45309' : '#0F766E';
+  const inp = tb.querySelector('input.ed');
+  if (inp) {
+    inp.focus();
+    if (editing.selAll) inp.select(); else inp.setSelectionRange(inp.value.length, inp.value.length);
+    editing.selAll = false;
+  }
+}
+
+// Di chuyển ô đang chọn; keep=true giữ nguyên vùng chọn dòng
+function go(dr, dc, keep) {
+  const vis = visible();
+  let vi = vis.indexOf(idxOf(active.id)); if (vi < 0) vi = 0;
+  vi = Math.max(0, Math.min(vis.length - 1, vi + dr));
+  if (vis.length) active.id = rows[vis[vi]].id;
+  active.c = Math.max(0, Math.min(6, active.c + dc));
+  if (!keep) { sel = new Set(); anchor = null; }
+  render();
+}
+
+// Shift + mũi tên lên/xuống: mở rộng vùng chọn dòng
+function extend(dr, dc, shift) {
+  if (shift && dr) {
+    if (anchor == null) anchor = active.id;
+    go(dr, 0, true);
+    const vis = visible().map(i => rows[i].id);
+    const a = vis.indexOf(anchor), b = vis.indexOf(active.id);
+    sel = new Set(vis.slice(Math.min(a, b), Math.max(a, b) + 1));
+    render();
+  } else go(dr, dc, false);
+}
+
+function startEdit(id, c, init) {
+  const r = rows[idxOf(id)];
+  if (!editable(r, c)) return;
+  if (editing && editing.id === id && editing.c === c) return;
+  active = {id, c};
+  editing = {id, c, val: init !== undefined ? init : String(rawText(r, c)), selAll: init === undefined};
+  render();
+}
+
+// Lưu ô đang sửa. move: 'down' | 'left' | 'right' | null
+function commit(raw, move) {
+  if (!editing) return;
+  const {id, c} = editing; editing = null;
+  const r = rows[idxOf(id)];
+  if (r) {
+    const f = FIELD[c];
+    if (f === 'qty' || f === 'price') {
+      const v = parseNum(raw);
+      if (Number.isNaN(v)) msg = 'Giá trị không hợp lệ: nhập số ≥ 0 hoặc để trống';
+      else if (v !== r[f]) { r[f] = v; dirty = true; msg = 'Đã cập nhật'; }
+    } else {
+      const v = raw.trim();
+      if (v !== r[f]) { r[f] = v; dirty = true; msg = 'Đã cập nhật'; }
+    }
+  }
+  if (move === 'down') go(1, 0, false);
+  else if (move === 'right') go(0, 1, false);
+  else if (move === 'left') go(0, -1, false);
+  else render();
+}
+
+function clearCell() {
+  const r = rows[idxOf(active.id)];
+  if (!editable(r, active.c)) return;
+  const f = FIELD[active.c];
+  if (r[f] == null || r[f] === '') return;
+  r[f] = (f === 'qty' || f === 'price') ? null : '';
+  dirty = true; msg = 'Đã xóa nội dung ô'; render();
+}
+
+// mode: 'group' = nhóm mới; 'row' = hạng mục ngang cấp với dòng đang chọn; 'child' = hạng mục con
+function addNode(mode) {
+  const ai = idxOf(active.id);
+  let pos, level, kind;
+  if (mode === 'group') {
+    level = 0; kind = 'group';
+    if (ai < 0) pos = rows.length;
+    else { let j = ai; while (j > 0 && rows[j].level > 0) j--; pos = endOf(j); }
+  } else if (mode === 'child') {
+    if (ai < 0) { level = 0; kind = 'group'; pos = 0; }
+    else { level = rows[ai].level + 1; kind = 'item'; pos = ai + 1; collapsed.delete(rows[ai].id); }
+  } else {
+    if (ai < 0) { level = 0; kind = 'group'; pos = 0; }
+    else { level = rows[ai].level; kind = level === 0 ? 'group' : 'item'; pos = endOf(ai); }
+  }
+  const n = kind === 'group'
+    ? mk(0, 'group', '', 'Nhóm hạng mục mới', '', null, null)
+    : mk(level, 'item', '', 'Hạng mục mới', 'cái', null, null);
+  rows.splice(pos, 0, n);
+  dirty = true; sel = new Set(); anchor = null;
+  active = {id: n.id, c: 2};
+  editing = {id: n.id, c: 2, val: n.name, selAll: true};
+  msg = 'Đã thêm dòng. Nhập tên rồi nhấn Enter'; render();
+}
+
+// Xóa dòng đang chọn (kèm hạng mục con). Hỏi xác nhận khi xóa nhiều dòng.
+function deleteSelected() {
+  const ids = sel.size ? [...sel] : (active.id != null ? [active.id] : []);
+  const del = new Set(); let first = Infinity;
+  for (const id of ids) {
+    const i = idxOf(id); if (i < 0) continue;
+    first = Math.min(first, i);
+    const e = endOf(i);
+    for (let j = i; j < e; j++) del.add(rows[j].id);
+  }
+  if (!del.size) return;
+  if (del.size > 1 && !confirm(`Xóa ${del.size} dòng (kể cả hạng mục con)?`)) return;
+  rows = rows.filter(r => !del.has(r.id));
+  sel = new Set(); anchor = null; dirty = true;
+  active.id = rows.length ? rows[Math.min(first, rows.length - 1)].id : null;
+  msg = `Đã xóa ${del.size} dòng`; render();
+}
+
+// Kéo thả: chuyển cả nhánh (dòng + hạng mục con) lên trước targetId; null = xuống cuối
+function moveBlock(id, targetId) {
+  const i = idxOf(id); if (i < 0) return;
+  const e = endOf(i);
+  if (targetId != null) { const t = idxOf(targetId); if (t >= i && t < e) return; }
+  else if (e === rows.length) return;
+  const block = rows.slice(i, e);
+  const rest = rows.filter((_, k) => k < i || k >= e);
+  const pos = targetId == null ? rest.length : rest.findIndex(r => r.id === targetId);
+  rest.splice(pos, 0, ...block);
+  rows = rest; dirty = true;
+  active.id = id; sel = new Set(); anchor = null;
+  msg = 'Đã di chuyển dòng'; render();
+}
+
+// ---- Copy / paste dòng ----
+// Clipboard nội bộ giữ cả cấp phân cấp; clipboard hệ thống nhận TSV để dán sang Excel
+let clip = {text: '', data: null};
+
+// Các dòng được chọn (hoặc dòng đang đứng), kèm toàn bộ hạng mục con
+function selectedBlockIdx() {
+  const base = sel.size
+    ? rows.map((r, i) => i).filter(i => sel.has(rows[i].id))
+    : [idxOf(active.id)].filter(i => i >= 0);
+  const set = new Set();
+  base.forEach(i => { const e = endOf(i); for (let j = i; j < e; j++) set.add(j); });
+  return [...set].sort((a, b) => a - b);
+}
+
+const tsvOf = list => {
+  const st = sttList();
+  return list.map(i => {
+    const r = rows[i];
+    return [st[i], r.code, r.name, r.unit, r.qty ?? '', r.price ?? ''].join('\t');
+  }).join('\n');
+};
+
+function copySel() {
+  const list = selectedBlockIdx();
+  if (!list.length) return '';
+  const text = tsvOf(list);
+  clip = {text, data: list.map(i => ({...rows[i]}))};
+  msg = `Đã sao chép ${list.length} dòng (kèm hạng mục con)`;
+  return text;
+}
+
+function pasteText(raw) {
+  const text = String(raw ?? '').replace(/\r/g, '');
+  const lines = text.split('\n').filter(l => l.trim() !== '');
+  if (!lines.length) return;
+  const ai = idxOf(active.id);
+  const internal = !!clip.data && text.trim() === clip.text.trim();
+
+  // Một ô, không có tab, không chọn dòng: ghi thẳng vào ô đang đứng
+  if (!internal && lines.length === 1 && !lines[0].includes('\t') && !sel.size) {
+    const r = rows[ai];
+    if (editable(r, active.c)) {
+      const f = FIELD[active.c];
+      const v = (f === 'qty' || f === 'price') ? parseNum(lines[0]) : lines[0].trim();
+      if (Number.isNaN(v)) { msg = 'Giá trị không hợp lệ: nhập số ≥ 0'; render(); return; }
+      r[f] = v; dirty = true; msg = 'Đã dán vào ô'; render(); return;
+    }
+  }
+
+  // Nhóm được dán ra cấp 0; hạng mục được dán vào trong nhóm đang đứng
+  const groupPaste = internal && clip.data[0].kind === 'group';
+  const target = ai < 0 ? 0
+    : groupPaste ? 0
+    : (rows[ai].kind === 'group' ? rows[ai].level + 1 : rows[ai].level);
+  let bad = 0, items;
+  if (internal) {
+    const base = clip.data[0].level;
+    items = clip.data.map(d => {
+      const L = Math.max(0, d.level - base + target);
+      return {...d, id: ++seq, level: L, kind: L === 0 ? 'group' : 'item'};
+    });
+  } else {
+    items = lines.map(l => {
+      let c = l.split('\t');
+      if (c.length >= 6 && /^\d+(\.\d+)*$/.test(c[0].trim())) c = c.slice(1);
+      const multi = c.length > 1;
+      const q = parseNum(c[3] ?? ''), p = parseNum(c[4] ?? '');
+      if (Number.isNaN(q) || Number.isNaN(p)) bad++;
+      return {
+        id: ++seq, level: target, kind: target === 0 ? 'group' : 'item',
+        code: multi ? (c[0] || '').trim() : '',
+        name: (multi ? (c[1] ?? '') : (c[0] ?? '')).trim(),
+        unit: multi ? (c[2] || '').trim() : '',
+        qty: Number.isNaN(q) ? null : q,
+        price: Number.isNaN(p) ? null : p
+      };
+    });
+  }
+  if (!items.length) return;
+
+  // Chèn vào sau nhánh đang đứng; nhóm được chèn sau cả nhóm cấp 0
+  let pos = ai < 0 ? rows.length : endOf(ai);
+  if (groupPaste && ai >= 0) { let j = ai; while (j > 0 && rows[j].level > 0) j--; pos = endOf(j); }
+  rows.splice(pos, 0, ...items);
+  dirty = true;
+  sel = new Set(items.map(x => x.id)); anchor = items[0].id;
+  active = {id: items[0].id, c: 1};
+  msg = `Đã dán ${items.length} dòng` + (bad ? ` · ${bad} dòng có số không hợp lệ (để trống)` : '');
+  render();
+}
+
+// ---- Sự kiện trên bảng (delegation) ----
+tb.addEventListener('click', e => {
+  const car = e.target.closest('.caret[data-caret]');
+  if (car) {
+    const id = +car.dataset.caret;
+    collapsed.has(id) ? collapsed.delete(id) : collapsed.add(id);
+    render(); return;
+  }
+  if (e.target.closest('.addrow')) {
+    if (rows.length) active = {id: rows[rows.length - 1].id, c: 2};
+    addNode('row'); return;
+  }
+  const rn = e.target.closest('td.rn[data-rn]');
+  if (rn) {
+    const id = +rn.dataset.rn;
+    if (e.shiftKey && anchor != null) {
+      const vis = visible().map(i => rows[i].id);
+      const a = vis.indexOf(anchor), b = vis.indexOf(id);
+      sel = new Set(vis.slice(Math.min(a, b), Math.max(a, b) + 1));
+    } else if (e.ctrlKey || e.metaKey) {
+      sel.has(id) ? sel.delete(id) : sel.add(id);
+      anchor = id;
+    } else {
+      sel = new Set([id]); anchor = id;
+    }
+    active = {id, c: 1}; render(); return;
+  }
+  const td = e.target.closest('td[data-c]');
+  if (td) {
+    const id = +td.closest('tr').dataset.id, c = +td.dataset.c;
+    if (editing && editing.id === id && editing.c === c) return;
+    sel = new Set(); anchor = null;
+    active = {id, c}; render();
+  }
+});
+
+tb.addEventListener('dblclick', e => {
+  const td = e.target.closest('td[data-c]');
+  if (td) startEdit(+td.closest('tr').dataset.id, +td.dataset.c);
+});
+
+// Phím trong ô đang sửa
+tb.addEventListener('keydown', e => {
+  if (!e.target.matches('input.ed')) return;
+  const v = e.target.value;
+  if (e.key === 'Enter') { e.preventDefault(); commit(v, 'down'); }
+  else if (e.key === 'Tab') { e.preventDefault(); commit(v, e.shiftKey ? 'left' : 'right'); }
+  else if (e.key === 'Escape') { e.preventDefault(); editing = null; msg = 'Đã hủy chỉnh sửa'; render(); }
+});
+
+// Rời ô đang sửa (bấm ra ngoài) thì lưu nội dung
+tb.addEventListener('focusout', e => {
+  if (e.target.matches('input.ed') && editing) commit(e.target.value, null);
+});
+
+// ---- Kéo thả dòng bằng cột số dòng ----
+const inBlock = id => { const s = idxOf(dragId), e = endOf(s), t = idxOf(id); return t >= s && t < e; };
+const clearDrop = () => tb.querySelectorAll('tr.dropT').forEach(x => x.classList.remove('dropT'));
+
+tb.addEventListener('dragstart', e => {
+  const td = e.target.closest('td.rn[data-rn]');
+  if (!td) { e.preventDefault(); return; }
+  dragId = +td.dataset.rn;
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', String(dragId));
+  setTimeout(() => td.parentElement.classList.add('dragging'), 0);
+});
+
+tb.addEventListener('dragover', e => {
+  if (dragId == null) return;
+  const tr = e.target.closest('tr');
+  if (!tr) return;
+  if (tr.dataset.id !== undefined && inBlock(+tr.dataset.id)) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  if (!tr.classList.contains('dropT')) { clearDrop(); tr.classList.add('dropT'); }
+});
+
+tb.addEventListener('drop', e => {
+  if (dragId == null) return;
+  e.preventDefault();
+  const id = dragId; dragId = null;
+  const tr = e.target.closest('tr');
+  clearDrop();
+  if (!tr) return;
+  moveBlock(id, tr.dataset.end !== undefined ? null : +tr.dataset.id);
+});
+
+tb.addEventListener('dragend', () => { dragId = null; clearDrop(); });
+
+// ---- Phím tắt khi không đang sửa ô ----
+document.addEventListener('keydown', e => {
+  if (editing || !rows.length) return;
+  if (e.target.matches && e.target.matches('input, textarea')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Tab' && e.target.tagName === 'BUTTON') return;
+  const r = rows[idxOf(active.id)], k = e.key;
+  const actions = {
+    ArrowDown: () => extend(1, 0, e.shiftKey),
+    ArrowUp: () => extend(-1, 0, e.shiftKey),
+    ArrowRight: () => go(0, 1, false),
+    ArrowLeft: () => go(0, -1, false),
+    Tab: () => go(0, e.shiftKey ? -1 : 1, false),
+    Enter: () => editable(r, active.c) ? startEdit(active.id, active.c) : go(e.shiftKey ? -1 : 1, 0, false),
+    F2: () => startEdit(active.id, active.c),
+    Delete: () => sel.size ? deleteSelected() : clearCell(),
+    Escape: () => { sel = new Set(); anchor = null; render(); }
+  };
+  if (actions[k]) { e.preventDefault(); actions[k](); return; }
+  if (k.length === 1 && editable(r, active.c)) {
+    e.preventDefault();
+    startEdit(active.id, active.c, k);
+  }
+});
+
+// ---- Ctrl+C / Ctrl+V (và nút tương ứng) ----
+document.addEventListener('copy', e => {
+  if (editing) return;
+  const text = copySel();
+  if (!text) return;
+  e.preventDefault();
+  e.clipboardData.setData('text/plain', text);
+  render();
+});
+document.addEventListener('paste', e => {
+  if (editing) return;
+  e.preventDefault();
+  pasteText(e.clipboardData.getData('text/plain'));
+});
+// ---- Menu chuột phải trên dòng ----
+const ctxEl = $('#ctx');
+const MENU = [
+  ['row', 'Thêm hạng mục', ''],
+  ['child', 'Thêm hạng mục con', ''],
+  ['group', 'Thêm nhóm hạng mục', ''],
+  null,
+  ['copy', 'Sao chép', 'Ctrl+C'],
+  ['paste', 'Dán', 'Ctrl+V'],
+  null,
+  ['del', 'Xóa dòng', 'Delete'],
+];
+const hideCtx = () => { ctxEl.hidden = true; };
+const runCtx = act => {
+  hideCtx();
+  if (act === 'row') addNode('row');
+  else if (act === 'child') addNode('child');
+  else if (act === 'group') addNode('group');
+  else if (act === 'del') deleteSelected();
+  else if (act === 'copy') {
+    const t = copySel();
+    if (!t) msg = 'Chưa chọn dòng để sao chép';
+    else if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {});
+    render();
+  } else if (act === 'paste') {
+    const fallback = () => {
+      if (clip.data) pasteText(clip.text);
+      else { msg = 'Trình duyệt chặn đọc clipboard, hãy nhấn Ctrl+V'; render(); }
+    };
+    (navigator.clipboard ? navigator.clipboard.readText() : Promise.reject(new Error('no clipboard')))
+      .then(pasteText).catch(fallback);
+  }
+};
+const showCtx = (x, y) => {
+  ctxEl.innerHTML = MENU.map(m => !m
+    ? '<div class="ctx-sep"></div>'
+    : `<button class="ctx-item${m[0] === 'del' ? ' danger' : ''}" data-act="${m[0]}">${m[1]}<span class="ctx-key">${m[2]}</span></button>`
+  ).join('');
+  ctxEl.hidden = false;
+  const w = ctxEl.offsetWidth, h = ctxEl.offsetHeight;
+  ctxEl.style.left = Math.max(4, Math.min(x, innerWidth - w - 4)) + 'px';
+  ctxEl.style.top = Math.max(4, Math.min(y, innerHeight - h - 4)) + 'px';
+};
+ctxEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (b) runCtx(b.dataset.act);
+});
+// Chuột phải lên một dòng: nếu dòng chưa được chọn thì chọn riêng dòng đó
+tb.addEventListener('contextmenu', e => {
+  const tr = e.target.closest('tr[data-id]');
+  if (!tr) { hideCtx(); return; }
+  e.preventDefault();
+  const id = +tr.dataset.id;
+  if (!sel.has(id)) { sel = new Set([id]); anchor = id; }
+  active = {id, c: active.id === id ? active.c : 1};
+  render();
+  showCtx(e.clientX, e.clientY);
+});
+document.addEventListener('mousedown', e => { if (!ctxEl.contains(e.target)) hideCtx(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideCtx(); });
+$('.grid').addEventListener('scroll', hideCtx);
+window.addEventListener('resize', hideCtx);
+
+// ---- Nút trên thanh công cụ ----
+$('#bGroup').addEventListener('click', () => addNode('group'));
+$('#bRow').addEventListener('click', () => addNode('row'));
+$('#bChild').addEventListener('click', () => addNode('child'));
+$('#bDel').addEventListener('click', () => deleteSelected());
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+render();
+</script>
+</body>
+</html>
